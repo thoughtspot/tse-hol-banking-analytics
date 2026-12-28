@@ -12,7 +12,7 @@ Both paths authenticate to ThoughtSpot with tokens issued by the token service, 
 | Component | What it does | Where it runs |
 | --- | --- | --- |
 | **Bankalytics app** | The Next.js UI and its server-side API routes. It embeds ThoughtSpot content, gets tokens from the token service, and runs the Banksy agent loop. | Lab attendee's machine (`npm run dev`) |
-| **Token service** (`ts-embed-lab-token-service`) | Checks that a caller is a valid lab user, then mints a ThoughtSpot trusted-auth token for them. It is the only component that holds the ThoughtSpot secret key. | Shared lab service |
+| **Token service** (`ts-embed-lab-token-service`) | Checks the caller's API key and that the key allows the requested username, then gets a ThoughtSpot trusted-auth token for that user. It is the only component that holds the ThoughtSpot secret key. | Shared lab service |
 | **ThoughtSpot** | The analytics platform. It hosts the banking data model, Liveboards, and Spotter, and it issues tokens to the token service. | ThoughtSpot Cloud instance |
 | **Spotter MCP server** | Exposes ThoughtSpot search and Spotter analysis as Model Context Protocol (MCP) tools. Calls it receives run against ThoughtSpot as the user who owns the bearer token. | `agent.thoughtspot.app` (hosted by ThoughtSpot) |
 | **LLM service** (`hol-ai-gateway`) | A LiteLLM proxy that fronts the model behind Banksy (Claude). The app sends it messages and tool definitions in the Anthropic Messages format. It holds the provider keys; the app holds only a shared gateway key. | Shared lab service (Vercel) |
@@ -52,8 +52,8 @@ flowchart LR
 
 ### Authentication
 
-1. The Bankalytics server asks the token service for a ThoughtSpot token for the lab user.
-2. The token service checks that the user is valid. It then calls ThoughtSpot's trusted-auth token endpoint (`/api/rest/2.0/auth/token/full`) with the secret key.
+1. The Bankalytics server sends `POST /api/token/custom` to the token service, with its API key as a bearer token and `{ "username", "ttl" }` as the JSON body.
+2. The token service checks the key and the username. The key stores the ThoughtSpot URL and org, so the app doesn't send them. The service then calls ThoughtSpot's trusted-auth token endpoint (`/api/rest/2.0/auth/token/full`) with the secret key.
 3. ThoughtSpot returns a short-lived bearer token. The token service passes it back to the app.
 
 Tokens expire, so the app asks for a new one when the current one is close to expiring. The Visual Embed SDK requests a new token through `getAuthToken` each time it needs one.
@@ -132,7 +132,7 @@ The Bankalytics app reads these settings from `.env.local`. See `.env.example` f
 | --- | --- |
 | `NEXT_PUBLIC_THOUGHTSPOT_HOST` | ThoughtSpot instance URL (browser and server) |
 | `TOKEN_SERVICE_URL` | Base URL of `ts-embed-lab-token-service` |
-| `TOKEN_SERVICE_API_KEY` | API key the app presents to the token service (server only) |
+| `TOKEN_SERVICE_API_KEY` | Per-user `tsk_` API key the app presents to the token service (server only) |
 | `TS_USERNAME` | Lab user to request tokens for |
 | `TS_MCP_URL` | Spotter MCP server endpoint |
 | `LITELLM_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`, `LITELLM_MAX_TOKENS` | LLM service connection and model settings |

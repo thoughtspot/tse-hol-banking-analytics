@@ -50,7 +50,7 @@ Then replace these placeholder values with the ones for your lab:
 | --- | --- |
 | `NEXT_PUBLIC_THOUGHTSPOT_HOST` | URL of your ThoughtSpot instance |
 | `TS_USERNAME` | Your lab username |
-| `TOKEN_SERVICE_API_KEY` | API key for the token service |
+| `TOKEN_SERVICE_API_KEY` | Your `tsk_` API key for the token service. It must be for the same ThoughtSpot instance as `NEXT_PUBLIC_THOUGHTSPOT_HOST`. |
 | `LITELLM_API_KEY` | API key for the LLM gateway |
 
 Leave the other settings as they are.

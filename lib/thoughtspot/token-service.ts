@@ -11,6 +11,8 @@ import { connection } from "next/server";
 
 const TOKEN_PATH = "/api/token/custom";
 const REQUEST_TIMEOUT_MS = 10_000;
+// Requested token lifetime. The service accepts 60 to 3600 seconds.
+const TOKEN_TTL_SECONDS = 300;
 // Refresh a cached token this long before it expires.
 const EXPIRY_MARGIN_MS = 60_000;
 
@@ -75,6 +77,13 @@ function isTokenServiceResponse(body: unknown): body is TokenServiceResponse {
   );
 }
 
+function describeError(body: unknown): string {
+  if (typeof body !== "object" || body === null) return "";
+  const { error, code } = body as Record<string, unknown>;
+  const message = typeof error === "string" ? `: ${error}` : "";
+  return typeof code === "string" ? `${message} (code: ${code})` : message;
+}
+
 async function requestToken(config: TokenServiceConfig): Promise<ThoughtSpotToken> {
   const response = await fetch(`${config.baseUrl}${TOKEN_PATH}`, {
     method: "POST",
@@ -82,19 +91,15 @@ async function requestToken(config: TokenServiceConfig): Promise<ThoughtSpotToke
       Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ username: config.username }),
+    body: JSON.stringify({ username: config.username, ttl: TOKEN_TTL_SECONDS }),
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
     // The service's error messages are deliberately generic, so they are safe to log.
     const body: unknown = await response.json().catch(() => null);
-    const detail =
-      typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
-        ? `: ${body.error}`
-        : "";
     throw new TokenServiceError(
-      `Token service returned ${response.status}${detail}`,
+      `Token service returned ${response.status}${describeError(body)}`,
       response.status,
     );
   }
