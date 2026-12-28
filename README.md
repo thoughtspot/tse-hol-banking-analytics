@@ -38,11 +38,22 @@ npm install
 
 ## Configure
 
-Create a `.env.local` file in the project root, and set it to the URL of your ThoughtSpot instance:
+Copy the sample environment file to `.env.local` in the project root:
 
 ```bash
-NEXT_PUBLIC_THOUGHTSPOT_HOST=https://your-instance.thoughtspot.cloud
+cp .env.example .env.local
 ```
+
+Then replace these placeholder values with the ones for your lab:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_THOUGHTSPOT_HOST` | URL of your ThoughtSpot instance |
+| `TS_USERNAME` | Your lab username |
+| `TOKEN_SERVICE_API_KEY` | API key for the token service |
+| `LITELLM_API_KEY` | API key for the LLM gateway |
+
+Leave the other settings as they are.
 
 `.env.local` is ignored by Git. Don't commit it.
 

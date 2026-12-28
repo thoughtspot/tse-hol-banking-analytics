@@ -9,10 +9,8 @@ import { connection } from "next/server";
  * MCP server.
  */
 
-const TOKEN_PATH = "/api/token";
+const TOKEN_PATH = "/api/token/custom";
 const REQUEST_TIMEOUT_MS = 10_000;
-// Token lifetime requested from the service (it accepts 60 to 3600 seconds).
-const TOKEN_TTL_SECONDS = 50 * 60;
 // Refresh a cached token this long before it expires.
 const EXPIRY_MARGIN_MS = 60_000;
 
@@ -33,8 +31,6 @@ type TokenServiceResponse = {
 type TokenServiceConfig = {
   baseUrl: string;
   apiKey: string;
-  instance: string;
-  org: string | undefined;
   username: string;
 };
 
@@ -64,8 +60,6 @@ function readConfig(): TokenServiceConfig {
   return {
     baseUrl: baseUrl.origin,
     apiKey: requireEnv("TOKEN_SERVICE_API_KEY"),
-    instance: requireEnv("TS_INSTANCE"),
-    org: process.env.TS_ORG?.trim() || undefined,
     username: requireEnv("TS_USERNAME"),
   };
 }
@@ -82,15 +76,13 @@ function isTokenServiceResponse(body: unknown): body is TokenServiceResponse {
 }
 
 async function requestToken(config: TokenServiceConfig): Promise<ThoughtSpotToken> {
-  const params = new URLSearchParams({
-    instance: config.instance,
-    username: config.username,
-    ttl: String(TOKEN_TTL_SECONDS),
-  });
-  if (config.org) params.set("org", config.org);
-
-  const response = await fetch(`${config.baseUrl}${TOKEN_PATH}?${params}`, {
-    headers: { Authorization: `Bearer ${config.apiKey}` },
+  const response = await fetch(`${config.baseUrl}${TOKEN_PATH}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username: config.username }),
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });

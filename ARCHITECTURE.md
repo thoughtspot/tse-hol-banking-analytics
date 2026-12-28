@@ -133,10 +133,8 @@ The Bankalytics app reads these settings from `.env.local`. See `.env.example` f
 | `NEXT_PUBLIC_THOUGHTSPOT_HOST` | ThoughtSpot instance URL (browser and server) |
 | `TOKEN_SERVICE_URL` | Base URL of `ts-embed-lab-token-service` |
 | `TOKEN_SERVICE_API_KEY` | API key the app presents to the token service (server only) |
-| `TS_INSTANCE` | Instance name configured in the token service |
-| `TS_ORG` | Org ID configured in the token service (optional when the instance has one org) |
 | `TS_USERNAME` | Lab user to request tokens for |
 | `TS_MCP_URL` | Spotter MCP server endpoint |
 | `LITELLM_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`, `LITELLM_MAX_TOKENS` | LLM service connection and model settings |
 
-`TS_SECRET_KEY` moves from the app into the token service's configuration.
+The ThoughtSpot secret key (`TS_SECRET_KEY`) is configured in the token service, not in this app.
