@@ -17,7 +17,11 @@ description field if the tool schema has one; if it doesn't, say so in your repo
 and add it to the system prompt so the model includes one in the request.
 
 UX: stream text; status line with elapsed time (connecting, thinking, each tool,
-MCP progress). Logging: tool name, only — tell me where logs land.
+MCP progress).
+Logging, server-side: each tool name, and for a failure which step failed (token service,
+MCP connect, tool listing or LLM gateway) with the error name and HTTP status. Never log
+keys, tokens or conversation content (that includes error messages and response bodies),
+and keep the message shown to the user generic. Tell me where logs land.
 Cache Components is on: never call Date.now() / new Date() / Math.random() during render
 or in a useState initializer. Record start times in event handlers or useEffect, and
 time with performance.now(). Don't run `next build` to check this.
