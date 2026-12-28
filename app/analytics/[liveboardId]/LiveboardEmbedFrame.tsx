@@ -210,6 +210,7 @@ export default function LiveboardEmbedFrame({ liveboardId, username }: Props) {
         onCustomAction={handleCustomAction}
         onError={handleError}
         updatedSpotterChatPrompt={true}
+        enableLiveboardDataCache={true}
         spotterExperienceVersion={
           state.useSpotter202611
             ? SpotterExperienceVersion.SPOTTER_2026_11

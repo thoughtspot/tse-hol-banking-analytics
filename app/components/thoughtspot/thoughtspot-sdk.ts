@@ -11,6 +11,110 @@ const TOKEN_ROUTE = "/api/thoughtspot/token";
 const INIT_TIMEOUT_MS = 30_000;
 const SPOTTER_2026_11_RELEASE = { major: 26, minor: 11 } as const;
 
+const BANKSY_ICON_SPRITE_URL =
+  "https://raw.githubusercontent.com/thoughtspot/tse-hol-banking-analytics/main/public/icons/banking-01.svg";
+
+const NAVY = "#0A1F44";
+const NAVY_TEXT = "#12305F";
+const WHITE = "#FFFFFF";
+const BLACK = "#000000";
+const LIGHT_BUTTON = "#E8EEF8";
+const LIGHT_BUTTON_HOVER = "#D3DFF2";
+const LIGHT_BUTTON_ACTIVE = "#BFD0EA";
+const PRIMARY_BUTTON = "#1F4FA3";
+const PRIMARY_BUTTON_HOVER = "#173E82";
+const PRIMARY_BUTTON_ACTIVE = "#12305F";
+const NAVY_PANEL = "#12305F";
+const NAVY_PANEL_HOVER = "#1B427E";
+const NAVY_PANEL_ACTIVE = "#235195";
+const NAVY_BORDER = "#2B4C85";
+const POSITIVE_CHANGE = "#0B6B2E";
+const NEGATIVE_CHANGE = "#A61B1B";
+const SQUARE_RADIUS = "0px";
+
+/**
+ * Customizations passed to init(), so they apply to every embed (Liveboard and
+ * Spotter) before it renders. Only documented CSS variables are used.
+ */
+const EMBED_CUSTOMIZATIONS = {
+  style: {
+    customCSS: {
+      variables: {
+        // Shared by every embed, including Spotter.
+        "--ts-var-root-background": NAVY,
+        "--ts-var-root-color": WHITE,
+        "--ts-var-button-border-radius": SQUARE_RADIUS,
+        "--ts-var-button--icon-border-radius": SQUARE_RADIUS,
+        "--ts-var-chip-border-radius": SQUARE_RADIUS,
+        "--ts-var-button--primary-background": PRIMARY_BUTTON,
+        "--ts-var-button--primary--hover-background": PRIMARY_BUTTON_HOVER,
+        "--ts-var-button--primary--active-background": PRIMARY_BUTTON_ACTIVE,
+        "--ts-var-button--primary-color": WHITE,
+        "--ts-var-button--secondary-background": LIGHT_BUTTON,
+        "--ts-var-button--secondary--hover-background": LIGHT_BUTTON_HOVER,
+        "--ts-var-button--secondary--active-background": LIGHT_BUTTON_ACTIVE,
+        "--ts-var-button--secondary-color": NAVY,
+        "--ts-var-button--tertiary-background": LIGHT_BUTTON,
+        "--ts-var-button--tertiary--hover-background": LIGHT_BUTTON_HOVER,
+        "--ts-var-button--tertiary--active-background": LIGHT_BUTTON_ACTIVE,
+        "--ts-var-button--tertiary-color": NAVY,
+        "--ts-var-menu-background": WHITE,
+        "--ts-var-menu-color": BLACK,
+        "--ts-var-menu--hover-background": LIGHT_BUTTON,
+        "--ts-var-menu-selected-text-color": NAVY,
+        "--ts-var-dialog-body-background": WHITE,
+        "--ts-var-dialog-body-color": BLACK,
+        "--ts-var-dialog-header-background": WHITE,
+        "--ts-var-dialog-header-color": BLACK,
+        "--ts-var-dialog-footer-background": WHITE,
+        // Spotter chat.
+        "--ts-var-spotter-input-background": NAVY_PANEL,
+        "--ts-var-spotter-prompt-background": NAVY_PANEL,
+        "--ts-var-saved-chats-bg": NAVY,
+        "--ts-var-saved-chats-text-color": WHITE,
+        "--ts-var-saved-chats-title-color": WHITE,
+        "--ts-var-saved-chats-section-title-color": WHITE,
+        "--ts-var-saved-chats-border-color": NAVY_BORDER,
+        "--ts-var-saved-chats-header-border": NAVY_BORDER,
+        "--ts-var-saved-chats-footer-border": NAVY_BORDER,
+        "--ts-var-saved-chats-btn-bg": PRIMARY_BUTTON,
+        "--ts-var-saved-chats-btn-hover-bg": PRIMARY_BUTTON_HOVER,
+        "--ts-var-saved-chats-conv-text-color": WHITE,
+        "--ts-var-saved-chats-conv-hover-bg": NAVY_PANEL_HOVER,
+        "--ts-var-saved-chats-conv-active-bg": NAVY_PANEL_ACTIVE,
+        // Liveboard and visualizations.
+        "--ts-var-liveboard-layout-background": NAVY,
+        "--ts-var-liveboard-header-background": WHITE,
+        "--ts-var-liveboard-header-font-color": BLACK,
+        "--ts-var-liveboard-header-action-button-background": LIGHT_BUTTON,
+        "--ts-var-liveboard-header-action-button-font-color": NAVY,
+        "--ts-var-liveboard-header-action-button-hover-color": LIGHT_BUTTON_HOVER,
+        "--ts-var-liveboard-header-action-button-active-color": LIGHT_BUTTON_ACTIVE,
+        "--ts-var-liveboard-tile-background": WHITE,
+        "--ts-var-liveboard-group-background": WHITE,
+        "--ts-var-liveboard-group-title-font-color": BLACK,
+        "--ts-var-liveboard-group-tile-background": WHITE,
+        "--ts-var-liveboard-group-tile-title-font-color": BLACK,
+        "--ts-var-viz-background": WHITE,
+        "--ts-var-viz-title-color": BLACK,
+        "--ts-var-viz-description-color": BLACK,
+        "--ts-var-axis-title-color": BLACK,
+        "--ts-var-liveboard-chip-background": LIGHT_BUTTON,
+        "--ts-var-liveboard-chip-color": NAVY,
+        "--ts-var-kpi-hero-color": NAVY,
+        "--ts-var-kpi-comparison-color": NAVY_TEXT,
+        "--ts-var-kpi-analyze-text-color": NAVY_TEXT,
+        "--ts-var-kpi-positive-change-color": POSITIVE_CHANGE,
+        "--ts-var-kpi-negative-change-color": NEGATIVE_CHANGE,
+      },
+    },
+  },
+  content: {
+    strings: { Spotter: "Banksy" },
+  },
+  iconSpriteUrl: BANKSY_ICON_SPRITE_URL,
+};
+
 export class ThoughtSpotInitError extends Error {
   constructor(message: string) {
     super(message);
@@ -91,6 +195,7 @@ async function startInit(username: string): Promise<void> {
       authType: AuthType.TrustedAuthTokenCookieless,
       username,
       getAuthToken,
+      customizations: EMBED_CUSTOMIZATIONS,
     });
     if (!emitter) {
       settle(() =>
