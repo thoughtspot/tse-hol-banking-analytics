@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:table-data": "node --no-warnings scripts/check-table-data.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.3.0",
